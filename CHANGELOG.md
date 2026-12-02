@@ -1,3 +1,34 @@
+## 0.21.0 (2026-12-02)
+
+### Feat
+
+- **linktable**: configure facts with field names or patterns
+- **linktable**: save the linktable as a local data package
+- **load**: send large files to git lfs
+- **load-postgres**: get the target setting on linktable
+- **load-postgres**: add load postgres feat and tests
+- **linktable**: prefix fact tables with package name and stack same package across years
+- **dpetl-linktable**: add dpetl linktable comand and tests
+- **linktable.py**: adjust linktable and transform code
+- **transform**: add linkteable feat to transform
+
+### Fix
+
+- **linktable**: keep integer dimensions as text so keys match the fact tables
+- **github.py**: change direct request to session module
+- **load-postgres**: validate format before importing psycopg and install postgres extra in CI
+- **load**: report GitHub API errors in commit_remote instead of failing with KeyError
+- **linktable**: drop unsupported type argument from linktable resource
+
+### Refactor
+
+- **transform**: remove package_linktable
+- **package_linktable**: adopt 'package_linktable' name for the module that creates a linktable using transform
+- fix typo
+- Fix typo
+- **transform-and-linktable**: fix import problems and add linktable as a resource to the updated datapackage.yaml after transform
+- **transform**: improves tranform and linktable workflok and build path dynamically
+
 ## 0.20.0 (2026-11-16)
 
 ### Feat
