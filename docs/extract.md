@@ -1,6 +1,6 @@
 # Extract
 
-Runs the ETL extraction phase. Downloads data from external sources (API, email, database) and saves them locally as configured in the datapackage.
+Runs the ETL extraction phase. Downloads data from external sources (API, email, database, SharePoint) and saves them locally as configured in the datapackage.
 
 ```bash
 # Run extract using the default datapackage.yaml descriptor
@@ -16,7 +16,9 @@ dpetl extract --add-package-name   # or -a
 dpetl extract --delay 5   # or -d 5
 ```
 
-Each resource in the descriptor must declare an extraction `mode` (`email`, `api`, `cli` or `sql`) inside its `dpetl_extract` property (see [Example](#example)). If a resource is missing this property, the whole package extraction stops immediately.
+Each resource in the descriptor must declare an extraction `mode` (`email`, `api`, `cli`, `sql` or `sharepoint`) inside its `dpetl_extract` property (see [Example](#example)). If a resource is missing this property, the whole package extraction stops immediately.
+
+In most cases, the extracted data is saved to `resource.path` (exceptions are noted below).
 
 > **Tip:** Set `dpetl_extract: false` on a package or resource to skip it.
 
@@ -34,7 +36,7 @@ Reads the request settings from the resource's `sources` property:
 
 - `params`, `headers`, `stream`: optional, passed directly to the request.
 
-Once the URL is built, dpetl makes the request and saves the response to `resource.path`.
+Once the URL is built, dpetl makes the request.
 
 If the resource declares `extrapaths` (multiple files for the same resource), the same steps run once per path, reusing the same base URL.
 
@@ -50,7 +52,7 @@ It then searches for the **most recent** e-mail matching `criteria`:
 
 - any other filter supported by [imap-tools](https://pypi.org/project/imap-tools/#user-content--email-attributes) (sender, folder, etc.) can also be set.
 
-Once a matching e-mail is found, its first attachment is saved to `resource.path`. If there is more than one attachment, the extra ones are saved next to it, named `{name}_1{ext}`, `{name}_2{ext}`, and so on.
+Once a matching e-mail is found, its first attachment is saved. If there is more than one attachment, the extra ones are saved next to it, named `{name}_1{ext}`, `{name}_2{ext}`, and so on.
 
 If the resource declares `extrapaths` (multiple files for the same resource), the same search-and-save logic runs once per path.
 
@@ -64,6 +66,8 @@ Configure with `mode: cli` and a list of `arguments` under `dpetl_extract`:
 
 Each command is executed in order. If a command fails, the error is logged and execution continues with the next command.
 
+The dpetl does not save anything in this mode. The commands must write the file to `resource.path` themselves.
+
 ## SQL Extractor
 
 Connects to your database using the environment variable `DATABASE_URL`, which holds a [SQLAlchemy URL](https://docs.sqlalchemy.org/en/20/core/engines.html#database-urls) (e.g. `postgresql://user:pwd@host/db`). Requires the `sql` extra (`pip install dpetl[sql]`) and the driver of your database.
@@ -76,11 +80,25 @@ It then runs the query set in `dpetl_extract`, using the first one it finds:
 
 - `query_file`: optional (defaults to `sql/<resource name>.sql`). File with the query, relative to the descriptor.
 
-Once the query runs, its result is saved to `resource.path`. Available formats: `csv` and `xlsx`.
+Available formats for the result: `csv` and `xlsx`.
 
 - `encoding`: optional (defaults to `utf-8`).
 
 - `delimiter`: optional (defaults to `,`).
+
+## SharePoint Extractor
+
+Downloads a file from SharePoint (or OneDrive for Business) using [Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/driveitem-get-content), the Microsoft API for accessing their services.
+
+Authentication is done as an app, not as a user. Register an app in Microsoft Entra ID (formerly Azure AD) and set the environment variables `TENANT_ID`, `CLIENT_ID` and `CLIENT_SECRET` with its credentials. An administrator must grant the app the application permission `Sites.Read.All` (or `Sites.Selected` with access to the site), otherwise the download fails.
+
+It reads the file location from `dpetl_extract`:
+
+- `site`: required. Site URL (e.g. `https://contoso.sharepoint.com/sites/team`).
+
+- `drive`: optional (defaults to the site's default library). Name of the document library, as shown in SharePoint (e.g. `Documents`).
+
+- `item`: required. File path inside the library (e.g. `General/report.xlsx`).
 
 ## Example
 

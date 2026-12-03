@@ -34,7 +34,7 @@ Extras can be combined, e.g. `dpetl[github-app,postgres]`.
 Use `dpetl --help` to inspect the CLI.
 
 ```bash
-dpetl extract     # download the data (modes: api, email, cli, sql)
+dpetl extract     # download the data (modes: api, email, cli, sql, sharepoint)
 dpetl transform   # rename fields, anonymize values and export the files
 dpetl load        # publish the data to a GitHub repository (or Postgres)
 dpetl linktable   # build fact tables and a linktable as a new data package
