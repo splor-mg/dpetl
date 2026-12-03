@@ -1,5 +1,6 @@
 """
-Integration tests for extraction module: email, API, CLI and SQL sources.
+Integration tests for extraction module:
+email, API, CLI, SQL and SharePoint sources.
 """
 import csv
 import gzip
@@ -12,7 +13,7 @@ import logging
 import openpyxl
 from types import SimpleNamespace
 
-from dpetl.extract import api, command, email, extract, sql
+from dpetl.extract import api, command, email, extract, sharepoint, sql
 
 
 # Helper: Mock for IMAP MailBox ------------------------------------------------
@@ -87,6 +88,7 @@ def test_extract_package_missing_mode(caplog):
     ('api', 'dpetl.extract.api.check_multipart_files', ('api', 'test_resource')),
     ('cli', 'dpetl.extract.command.check_cli_commands', ('cli', 'test_resource')),
     ('sql', 'dpetl.extract.sql.extract_sql', ('sql', 'test_resource')),
+    ('sharepoint', 'dpetl.extract.sharepoint.extract_sharepoint', ('sharepoint', 'test_resource')),
 ])
 def test_extract_package_modes(monkeypatch, mode, mock_path, expected):
     """extract_package dispatches to the correct extractor based on mode."""
@@ -369,3 +371,116 @@ def test_extract_sql_xlsx(sql_database, tmp_path):
 
     sheet = openpyxl.load_workbook(tmp_path / path).active
     assert list(sheet.values) == [('id', 'nome'), (1, 'ação'), (2, 'b')]
+
+
+# SharePoint extraction --------------------------------------------------------
+class FakeResponse(SimpleNamespace):
+    def raise_for_status(self):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+
+class FakeSession:
+    """Answers Graph requests and records the requested URLs."""
+    def __init__(self):
+        self.headers = {}
+        self.urls = []
+
+    def get(self, url, **kwargs):
+        self.urls.append(url)
+        return FakeResponse(
+            json=lambda: {
+                'id': 'site-id',
+                'value': [{'name': 'Documentos', 'id': 'drive-id'}],
+            },
+            iter_content=lambda chunk_size: iter([b'conteudo']),
+        )
+
+
+@pytest.fixture
+def graph(monkeypatch):
+    """Fake Microsoft Graph with credentials set in the environment."""
+    for name in ['TENANT_ID', 'CLIENT_ID', 'CLIENT_SECRET']:
+        monkeypatch.setenv(name, 'x')
+    session = FakeSession()
+    monkeypatch.setattr(requests, 'Session', lambda: session)
+    monkeypatch.setattr(
+        requests,
+        'post',
+        lambda url, **k: FakeResponse(json=lambda: {'access_token': 'token'}),
+    )
+    return session
+
+
+def make_sharepoint_resource(tmp_path, **config):
+    return SimpleNamespace(
+        name='dados',
+        path='data/dados.xlsx',
+        custom={'dpetl_extract': {'mode': 'sharepoint', **config}},
+        package=SimpleNamespace(_basepath=str(tmp_path)),
+    )
+
+
+def test_extract_sharepoint_missing_credentials(monkeypatch, tmp_path, caplog):
+    """extract_sharepoint logs an error when the credentials are missing."""
+    for name in ['TENANT_ID', 'CLIENT_ID', 'CLIENT_SECRET']:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    sharepoint.extract_sharepoint(make_sharepoint_resource(tmp_path))
+
+    assert 'TENANT_ID, CLIENT_ID or CLIENT_SECRET' in caplog.text
+
+
+def test_extract_sharepoint_missing_config(graph, tmp_path, caplog):
+    """extract_sharepoint logs an error when site or item is missing."""
+    sharepoint.extract_sharepoint(
+        make_sharepoint_resource(tmp_path, site='https://host/sites/a')
+    )
+
+    assert 'Missing dpetl_extract.site or dpetl_extract.item' in caplog.text
+
+
+@pytest.mark.parametrize('config, urls', [
+    (
+        {'site': 'https://host/sites/a/', 'item': '/General/@x/a b.xlsx'},
+        [
+            'https://graph.microsoft.com/v1.0/sites/host:/sites/a',
+            'https://graph.microsoft.com/v1.0/sites/site-id/drive'
+            '/root:/General/%40x/a%20b.xlsx:/content',
+        ],
+    ),
+    (
+        {'site': 'https://host', 'drive': 'Documentos', 'item': 'a.xlsx'},
+        [
+            'https://graph.microsoft.com/v1.0/sites/host',
+            'https://graph.microsoft.com/v1.0/sites/site-id/drives',
+            'https://graph.microsoft.com/v1.0/drives/drive-id'
+            '/root:/a.xlsx:/content',
+        ],
+    ),
+])
+def test_extract_sharepoint(graph, tmp_path, config, urls):
+    """extract_sharepoint downloads the item and saves it to resource.path."""
+    sharepoint.extract_sharepoint(make_sharepoint_resource(tmp_path, **config))
+
+    assert graph.urls == urls
+    assert graph.headers['Authorization'] == 'Bearer token'
+    assert (tmp_path / 'data/dados.xlsx').read_bytes() == b'conteudo'
+
+
+def test_extract_sharepoint_drive_not_found(graph, tmp_path, caplog):
+    """extract_sharepoint logs an error when the drive does not exist."""
+    resource = make_sharepoint_resource(
+        tmp_path, site='https://host/sites/a', drive='Outro', item='a.xlsx'
+    )
+
+    sharepoint.extract_sharepoint(resource)
+
+    assert 'Drive Outro not found for resource dados' in caplog.text
+    assert not (tmp_path / 'data/dados.xlsx').exists()

@@ -9,3 +9,5 @@
 ::: dpetl.extract.command
 
 ::: dpetl.extract.sql
+
+::: dpetl.extract.sharepoint

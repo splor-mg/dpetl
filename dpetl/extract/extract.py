@@ -1,7 +1,7 @@
 import logging
 import time
 
-from dpetl.extract import api, command, email, sql
+from dpetl.extract import api, command, email, sharepoint, sql
 from dpetl.helpers import validate
 
 logger = logging.getLogger(__name__)
@@ -45,6 +45,8 @@ def extract_package(package, **kwargs):
             command.check_cli_commands(resource, **kwargs)
         elif mode == 'sql':
             sql.extract_sql(resource, **kwargs)
+        elif mode == 'sharepoint':
+            sharepoint.extract_sharepoint(resource, **kwargs)
 
         # Check if the extracted data is valid
         if not validate.check_resource(resource, rows, errors, **kwargs):

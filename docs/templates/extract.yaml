@@ -41,3 +41,12 @@
       query_file: sql/sales.sql   # optional (Defaults to sql/<resource name>.sql)
       encoding: utf-8   # optional (Defaults to utf-8)
       delimiter: ';'   # optional (Defaults to ,)
+
+  # SharePoint extraction
+  - name: budget
+    path: data/budget.xlsx
+    dpetl_extract:
+      mode: sharepoint
+      site: https://contoso.sharepoint.com/sites/team   # required
+      drive: Documents   # optional (Defaults to the site's default library)
+      item: General/budget.xlsx   # required. Path inside the library

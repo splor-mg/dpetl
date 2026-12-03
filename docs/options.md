@@ -27,6 +27,9 @@ All variables above can also be set in a `.env` file in the current directory in
 | `EMAIL_IMAP` | extract (email mode) | IMAP server address (e.g., imap.gmail.com) |
 | `HTTP_PROXY` | extract (email mode) | Proxy settings for IMAP connections* |
 | `DATABASE_URL` | extract (sql mode) | SQLAlchemy connection URL |
+| `TENANT_ID` | extract (sharepoint mode) | Microsoft Entra tenant ID |
+| `CLIENT_ID` | extract (sharepoint mode) | Client ID of the app registration |
+| `CLIENT_SECRET` | extract (sharepoint mode) | Client secret of the app registration |
 | `ANONYMIZE_SECRET_KEY` | transform | Secret key for AES‑SIV anonymization |
 | `GH_TOKEN` | load | GitHub Personal Access Token |
 | `GH_APP_ID` | load | GitHub App ID |
