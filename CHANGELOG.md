@@ -1,3 +1,9 @@
+## 0.22.0 (2026-12-03)
+
+### Feat
+
+- **extract**: add sharepoint mode to extract command
+
 ## 0.21.0 (2026-12-02)
 
 ### Feat
