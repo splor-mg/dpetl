@@ -28,7 +28,7 @@ These are read from the resource's `dpetl_transform` property:
 
 - `format`: optional (defaults to `csv.gz`, a gzip-compressed .csv).
 
-    - Supported formats: `csv`, `txt`, `xlsx` — optionally followed by a compression, like `csv.gz`.
+    - Supported formats: `csv`, `txt`, `xlsx` (requires the `excel` extra) — optionally followed by a compression, like `csv.gz`.
 
 - `encoding`: optional (defaults to `utf-8`). Used for `csv`/`txt` files.
 
@@ -46,13 +46,15 @@ Runs shell commands as a complement to or replacement for the built‑in pipelin
 
 - `stdin`: optional (defaults to `false`). Pipes the built-in pipeline's output to each command's stdin as .csv instead of writing it to disk.
 
-- `custom`: optional. Defined at the package level, not inside `cli`. Each key is passed to the commands as an environment variable, with its value written as JSON.
+- `custom`: optional. Defined inside `dpetl_transform` at the package level, not inside `cli`. Each key is passed to the commands as an environment variable, with its value written as JSON.
 
 The cli's output must be a file named after the resource (case‑insensitive match). Its `format` and new columns are inferred from that file.
 
 ## Field properties
 
 Any field in the resource schema may define additional properties to modify its behaviour.
+
+Each property is applied to all fields before the next one, in the order of the sections below.
 
 ### `target`
 
@@ -80,7 +82,7 @@ Adds columns from a .csv file. Useful for attaching labels or descriptions to co
 
 - `key`: optional (defaults to the field name). Column of the file matched against the field.
 
-- `by`: optional. Other fields to match, as `{field in the resource: column in the file}`. They must come before the field in the schema.
+- `by`: optional. Other fields to match, as `{field in the resource: column in the file}`.
 
 - `descriptor`: optional. `path` and `resource` of a datapackage to copy the fields of the columns from (defaults to `string` fields).
 
@@ -104,7 +106,7 @@ Supported `method` values:
 
 - `sha256`: deterministic hash (first 16 hex chars) – requires no secret key.
 
-- `aes_siv`: deterministic encryption (AES-SIV) – requires `ANONYMIZE_SECRET_KEY`.
+- `aes_siv`: deterministic encryption (AES-SIV) – requires `ANONYMIZE_SECRET_KEY` and the `aes-siv` extra (see [Installation](index.md#optional-dependencies)).
 
     - `context`: optional **context tweak** – uses another field's value as a cryptographic context, so identical values in different contexts produce different tokens.
 
