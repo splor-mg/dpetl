@@ -5,6 +5,12 @@ from frictionless import Dialect, Resource
 
 from dpetl.transform import anonymize
 
+MEDIATYPES = {
+    'csv': 'text/csv',
+    'txt': 'text/plain',
+    'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+}
+
 
 def get_output_settings(resource):
     """
@@ -104,6 +110,8 @@ def update_metadata(resource, path, format, compression, extension, encoding, de
         resource.compression = compression
         resource.dialect = Dialect.from_descriptor({'csv': {'delimiter': delimiter}})
 
+    # The mediatype of the raw file changes with the output format
+    resource.mediatype = MEDIATYPES.get(resource.format, resource.mediatype)
     resource.schema.fields = schema
 
     # Remove custom property from all fields
