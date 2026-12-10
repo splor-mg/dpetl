@@ -1,8 +1,7 @@
+import petl as etl
 import logging
 import os
 from pathlib import Path
-
-import petl as etl
 from dotenv import find_dotenv, load_dotenv
 
 logger = logging.getLogger(__name__)
@@ -38,16 +37,17 @@ def extract_sql(resource, **kwargs):
         return
 
     basepath = Path(resource.package._basepath)
-    query_file = basepath / config.get(
-        'query_file', f'sql/{resource.name}.sql'
-    )
+    query_file = basepath / config.get('query_file', f'sql/{resource.name}.sql')
 
     if 'query' in config:
         query = config['query']
+        source = 'dpetl_extract.query'
     elif 'table' in config:
         query = f'SELECT * FROM {config["table"]}'
+        source = config['table']
     elif query_file.exists():
         query = query_file.read_text(encoding='utf-8').strip().rstrip(';')
+        source = query_file
     else:
         logger.error(
             'Missing query for resource %s: set dpetl_extract.query, '
@@ -57,7 +57,7 @@ def extract_sql(resource, **kwargs):
         )
         return
 
-    logger.debug('Running query for resource %s: %s', resource.name, query)
+    logger.debug('Running query from %s for resource %s.', source, resource.name)
 
     with create_engine(url).connect() as connection:
         table = etl.fromdb(connection.connection, query)
