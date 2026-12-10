@@ -1,5 +1,7 @@
 # Linktable
 
+Requires the `linktable` extra (see [Installation](index.md#optional-dependencies)).
+
 Builds fact tables and a linktable as a **new data package**, saved to `datapackages/<name>/`. Nothing is published: the generated package is published by [`load`](load.md), like any other package.
 
 ```bash

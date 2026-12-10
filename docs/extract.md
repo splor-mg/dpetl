@@ -42,7 +42,7 @@ If the resource declares `extrapaths` (multiple files for the same resource), th
 
 ## Email Extractor
 
-Connects to your IMAP server using environment variables (`EMAIL_USER`, `EMAIL_PWD`, `EMAIL_IMAP`), applying proxy settings (`HTTP_PROXY`/`HTTPS_PROXY`) if set.
+Requires the `email` extra (see [Installation](index.md#optional-dependencies)). Connects to your IMAP server using environment variables (`EMAIL_USER`, `EMAIL_PWD`, `EMAIL_IMAP`), applying proxy settings (`HTTP_PROXY`/`HTTPS_PROXY`) if set.
 
 It then searches for the **most recent** e-mail matching `criteria`:
 
@@ -70,7 +70,7 @@ The dpetl does not save anything in this mode. The commands must write the file 
 
 ## SQL Extractor
 
-Connects to your database using the environment variable `DATABASE_URL`, which holds a [SQLAlchemy URL](https://docs.sqlalchemy.org/en/20/core/engines.html#database-urls) (e.g. `postgresql://user:pwd@host/db`). Requires the `sql` extra (`pip install dpetl[sql]`) and the driver of your database.
+Connects to your database using the environment variable `DATABASE_URL`, which holds a [SQLAlchemy URL](https://docs.sqlalchemy.org/en/20/core/engines.html#database-urls) (e.g. `postgresql://user:pwd@host/db`). Requires the `sql` extra (see [Installation](index.md#optional-dependencies)) and the driver of your database.
 
 It then runs the query set in `dpetl_extract`, using the first one it finds:
 
@@ -80,7 +80,7 @@ It then runs the query set in `dpetl_extract`, using the first one it finds:
 
 - `query_file`: optional (defaults to `sql/<resource name>.sql`). File with the query, relative to the descriptor.
 
-Available formats for the result: `csv` and `xlsx`.
+Available formats for the result: `csv` and `xlsx` (requires the `excel` extra).
 
 - `encoding`: optional (defaults to `utf-8`).
 

@@ -9,25 +9,22 @@ It is designed to work alongside the [Data Package standard specification](https
 
 ## Installation
 
-It requires Python 3.10 or more.
+It requires Python 3.13 or more.
 
 ```bash
-# Install:
+# Install
 pip install dpetl
-
 poetry add dpetl
 
 # Optional dependencies
-pip install dpetl[github-app]
-pip install dpetl[postgres]
-pip install dpetl[sql]
+pip install "dpetl[sql,excel]"
+poetry add "dpetl[sql,excel]"
 
-poetry install --extras github-app
-poetry install --extras postgres
-poetry install --extras sql
+# All of them
+poetry install --all-extras
 ```
 
-Extras can be combined, e.g. `dpetl[github-app,postgres]`.
+Available extras: `aes-siv`, `email`, `excel`, `github-app`, `linktable`, `postgres` and `sql`. See the [documentation](https://splor-mg.github.io/dpetl/#optional-dependencies) for what each one is for.
 
 ## Usage
 

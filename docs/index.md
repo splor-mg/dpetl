@@ -18,37 +18,28 @@ poetry add dpetl
 
 ### Optional dependencies
 
-For GitHub App authentication, install with:
+Some features need extra packages. Install only the ones you use:
+
+| Extra | Needed for |
+|---|---|
+| `aes-siv` | Anonymizing with `method: aes_siv` (see [Transform](transform.md#anonymize)) |
+| `email` | Extracting e-mail attachments (see [Email Extractor](extract.md#email-extractor)) |
+| `excel` | Reading and writing `xlsx` files |
+| `github-app` | Authenticating with a GitHub App (see [Authentication](load.md#authentication)) |
+| `linktable` | The `linktable` command (see [Linktable](linktable.md)) |
+| `postgres` | Loading data into Postgres (see [Loading to Postgres](load.md#loading-to-postgres)) |
+| `sql` | Extracting data from databases (see [SQL Extractor](extract.md#sql-extractor)) |
 
 ```bash
 # using pip
-pip install dpetl[github-app]
+pip install "dpetl[sql,excel]"
 
 # using poetry
-poetry install --extras github-app
+poetry add "dpetl[sql,excel]"
+
+# all of them
+poetry install --all-extras
 ```
-
-To load data into Postgres (see [Loading to Postgres](load.md#loading-to-postgres)), install with:
-
-```bash
-# using pip
-pip install "dpetl[postgres]"
-
-# using poetry
-poetry add "dpetl[postgres]"
-```
-
-To extract data from databases (see [SQL mode](extract.md)), install with:
-
-```bash
-# using pip
-pip install "dpetl[sql]"
-
-# using poetry
-poetry add "dpetl[sql]"
-```
-
-Extras can be combined, e.g. `dpetl[github-app,postgres]`.
 
 ## Usage
 
