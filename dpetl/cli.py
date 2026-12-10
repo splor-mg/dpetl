@@ -9,8 +9,7 @@ from .load.cli import load
 from .linktable.cli import linktable
 
 
-app = typer.Typer(name='etl', help='ETL Command Line Interface',
-                  pretty_exceptions_show_locals=False)
+app = typer.Typer(name='etl', help='ETL Command Line Interface', pretty_exceptions_show_locals=False)
 
 app.command()(extract)
 app.add_typer(transform_app, name='transform', help='Simplified some ETL transform operations.')
@@ -37,7 +36,9 @@ def setup_logging(verbose: bool, quiet: bool):
         datefmt='%Y-%m-%d %H:%M:%S',
         handlers=handlers,
     )
-    logging.getLogger('chardet').setLevel(logging.WARNING)
+
+    for name in ['chardet', 'impala', 'thrift', 'petl']:
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 def version_callback(value: bool):
