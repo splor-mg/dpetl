@@ -3,7 +3,6 @@ import logging
 import os
 import shlex
 import subprocess
-
 import petl as etl
 
 logger = logging.getLogger(__name__)
@@ -37,7 +36,7 @@ def build_child_env(resource):
     if package is None:
         return
 
-    flattened = flatten_custom(package.custom.get('custom'))
+    flattened = flatten_custom(package.custom.get('dpetl_transform', {}).get('custom'))
     if not flattened:
         return
 

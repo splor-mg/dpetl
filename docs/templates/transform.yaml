@@ -91,6 +91,7 @@
         stdin: true   # optional (Defaults to false)
 
 # Package level. Passed to every cli command as an environment variable
-custom:
-  - year: 2027
-    region: south
+dpetl_transform:
+  custom:
+    - year: 2027
+      region: south
