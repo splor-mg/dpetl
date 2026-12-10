@@ -1,6 +1,6 @@
 [project]
 name = 'dpetl'
-version = "0.22.0"
+version = "0.22.1"
 description = ''
 authors = [
     {name = 'Gabriel Dornas',email = 'gabrielbdornas@gmail.com'}
