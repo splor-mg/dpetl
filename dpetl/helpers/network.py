@@ -1,8 +1,6 @@
 import os
 import socket
 from urllib.parse import urlparse
-
-import socks
 from dotenv import find_dotenv, load_dotenv
 
 
@@ -45,6 +43,8 @@ def configure_proxy_from_env():
 
     if not proxy_url:
         return
+
+    import socks
 
     parsed = urlparse(proxy_url)
 

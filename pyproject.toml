@@ -8,23 +8,34 @@ authors = [
 readme = 'README.md'
 requires-python = '>=3.13,<4.0'
 dependencies = [
-    'taskipy (>=1.14.1,<2.0.0)',
+    'frictionless (>=5.18.1,<6.0.0)',
+    'petl (>=1.7.22)',
     'python-dotenv (>=1.2.1,<2.0.0)',
-    'imap-tools (>=1.11.1,<2.0.0)',
-    'frictionless[pandas] (>=5.18.1,<6.0.0)',
-    'pysocks (>=1.7.1,<2.0.0)',
+    'requests (>=2.10,<3.0.0)',
+    'tabulate (>=0.8.10)',
     'tqdm (>=4.67.3,<5.0.0)',
-    'chardet (>=5.2.0,<6.0.0)',
-    'petl (>=1.7.22)'
+    'typer (>=0.12)'
 ]
 
 [project.optional-dependencies]
+aes-siv = [
+    'cryptography (>=3.4.0)'
+]
+email = [
+    'imap-tools (>=1.11.1,<2.0.0)',
+    'pysocks (>=1.7.1,<2.0.0)'
+]
+excel = [
+    'frictionless[excel] (>=5.18.1,<6.0.0)'
+]
 github-app = [
-    'PyJWT>=2.0.0',
-    'cryptography>=3.4.0'
+    'PyJWT[crypto] (>=2.0.0)'
+]
+linktable = [
+    'frictionless[pandas] (>=5.18.1,<6.0.0)'
 ]
 postgres = [
-    'psycopg[binary]>=3.1,<4.0'
+    'psycopg[binary] (>=3.1,<4.0)'
 ]
 sql = [
     'sqlalchemy (>=2.0.0,<3.0.0)'
@@ -51,11 +62,10 @@ dev = [
     'pytest (>=9.0.2,<10.0.0)',
     'pytest-cov (>=7.0.0,<8.0.0)',
     'ruff (>=0.14.10,<0.15.0)',
-    'openpyxl (>=3.0.0)',
     'coverage-badge (>=1.1.2,<2.0.0)',
     'setuptools (<81)',
     'commitizen (>=4.17.0,<5.0.0)',
-    'sqlalchemy (>=2.0.0,<3.0.0)'
+    'taskipy (>=1.14.1,<2.0.0)'
 ]
 docs = [
     'zensical (>=0.0.67,<0.0.68)',
