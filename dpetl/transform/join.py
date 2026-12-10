@@ -1,11 +1,19 @@
 import logging
-from collections import Counter
-from pathlib import Path
-
 import petl as etl
+from pathlib import Path
+from collections import Counter
 from frictionless import Package, fields
 
 logger = logging.getLogger(__name__)
+
+
+def join_fields(schema, table, report):
+    """
+    Add columns from other files to every field that declares a `join` property.
+    """
+    for field in schema.fields:
+        table = apply_join(schema, field, table, report)
+    return table
 
 
 def apply_join(schema, field, table, report):

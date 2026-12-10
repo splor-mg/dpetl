@@ -1,9 +1,12 @@
 import re
 import hashlib
 import logging
-
 import petl as etl
-from cryptography.hazmat.primitives.ciphers.aead import AESSIV
+
+try:
+    from cryptography.hazmat.primitives.ciphers.aead import AESSIV
+except ImportError:
+    AESSIV = None
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +72,15 @@ def _apply_mask(pattern, value):
     return ''.join(result)
 
 
+def anonymize_fields(schema, table, secret_key):
+    """
+    Anonymize every field that declares an `anonymize` property.
+    """
+    for field in schema.fields:
+        table = apply_anonymization(field, table, secret_key)
+    return table
+
+
 def apply_anonymization(field, table, secret_key):
     """
     Apply anonymization transforms for fields that declare an `anonymize` property.
@@ -96,7 +108,14 @@ def apply_anonymization(field, table, secret_key):
             )
             raise SystemExit(1)
 
-        # Require a secret key only for AES-SIV
+        # Require the aes-siv extra and a secret key only for AES-SIV
+        if method == 'aes_siv' and AESSIV is None:
+            logger.error(
+                'AES-SIV anonymization requires the aes-siv extra: '
+                'pip install dpetl[aes-siv]'
+            )
+            raise SystemExit(1)
+
         if method == 'aes_siv' and not secret_key:
             logger.error('Missing required environment variable: ANONYMIZE_SECRET_KEY.')
             raise SystemExit(1)
