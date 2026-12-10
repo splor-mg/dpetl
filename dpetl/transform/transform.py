@@ -1,9 +1,8 @@
 import os
 import logging
-import petl as etl
 from dotenv import load_dotenv, find_dotenv
 
-from dpetl.transform import anonymize, command, compute, datapackage, join, replace, replace
+from dpetl.transform import anonymize, command, compute, datapackage, join, rename, replace
 from dpetl.helpers import validate
 
 logger = logging.getLogger('dpetl.transform')
@@ -40,24 +39,20 @@ def transform_package(package, **kwargs):
         report = {}
         table = resource.to_petl() if settings['pre_process'] else None
         if table is not None:
-            for field in resource.schema.fields:
-                # Rename fields based on target names
-                target = field.custom.get('target')
-                if target:
-                    table = etl.rename(table, field.name, target)
-                    field.name = target
+            # Rename fields based on target names
+            table = rename.rename_fields(resource.schema, table)
 
-                # Replace parts of the values
-                table = replace.apply_replace(field, table)
+            # Replace parts of the values
+            table = replace.replace_fields(resource.schema, table)
 
-                # Add columns from other files
-                table = join.apply_join(resource.schema, field, table, report)
+            # Add columns from other files
+            table = join.join_fields(resource.schema, table, report)
 
-                # Add columns computed from other fields
-                table = compute.apply_compute(resource.schema, field, table)
+            # Add columns computed from other fields
+            table = compute.compute_fields(resource.schema, table)
 
-                # Anonymize field
-                table = anonymize.apply_anonymization(field, table, secret_key)
+            # Anonymize fields
+            table = anonymize.anonymize_fields(resource.schema, table, secret_key)
 
             # Export the transformed data
             if not settings['stdin']:

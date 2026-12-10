@@ -1,9 +1,17 @@
 import re
 import logging
-
 import petl as etl
 
 logger = logging.getLogger(__name__)
+
+
+def replace_fields(schema, table):
+    """
+    Replace parts of the values of every field that declares a `replace` property.
+    """
+    for field in schema.fields:
+        table = apply_replace(field, table)
+    return table
 
 
 def apply_replace(field, table):

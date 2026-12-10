@@ -1,9 +1,17 @@
 import logging
-
 import petl as etl
 from frictionless import fields
 
 logger = logging.getLogger(__name__)
+
+
+def compute_fields(schema, table):
+    """
+    Add computed columns to every field that declares a `compute` property.
+    """
+    for field in schema.fields:
+        table = apply_compute(schema, field, table)
+    return table
 
 
 def apply_compute(schema, field, table):
