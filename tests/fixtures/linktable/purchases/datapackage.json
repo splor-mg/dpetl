@@ -1,0 +1,42 @@
+{
+  "name": "purchases",
+  "resources": [
+    {
+      "name": "invoices",
+      "type": "table",
+      "path": "data/invoices.csv",
+      "scheme": "file",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "year",
+            "type": "integer"
+          },
+          {
+            "name": "supplier",
+            "type": "string"
+          },
+          {
+            "name": "amt_invoiced",
+            "type": "integer"
+          }
+        ]
+      }
+    }
+  ],
+  "dpetl_linktable": {
+    "facts": [
+      "amt_*"
+    ],
+    "resource_list": [
+      "invoices"
+    ]
+  },
+  "dpetl_load": {
+    "owner": "someone",
+    "repo": "purchases"
+  }
+}

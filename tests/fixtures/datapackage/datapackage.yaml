@@ -1,0 +1,285 @@
+name: test_datapackage
+title: Shared test package for extract, transform and load
+
+resources:
+  # Extract: one resource per mode ---------------------------------------------
+  - name: products
+    type: table
+    path: data_raw/products_previous.csv
+    scheme: multipart
+    format: csv
+    mediatype: text/csv
+    extrapaths:
+      - data_raw/products_current.csv
+    encoding: utf-8
+    schema:
+      fields:
+        - name: Order Year
+          type: string
+          target: year
+        - name: Product - Code
+          type: string
+          target: product_code
+        - name: Product - Description
+          type: string
+          target: product_desc
+    dpetl_extract:
+      mode: email
+      mailbox: '[Gmail]/Trash'
+      criteria:
+        subject: products
+    dpetl_transform:
+      format: csv
+
+  - name: report
+    path: data_raw/report.csv
+    format: csv
+    dpetl_extract:
+      mode: email
+      criteria: {}
+    dpetl_transform: false
+
+  - name: api_resource
+    type: table
+    path: data_raw/api_data.csv
+    format: csv
+    sources:
+      - method: GET
+        path: https://api.example.com/data
+        headers:
+          Authorization: Bearer token
+    schema:
+      fields:
+        - name: id
+          type: string
+        - name: value
+          type: string
+    dpetl_extract:
+      mode: api
+    dpetl_transform:
+      format: csv
+
+  - name: listing
+    path: data_raw/listing.csv
+    format: csv
+    dpetl_extract:
+      mode: cli
+      arguments:
+        - echo "hello"
+        - ls -l
+    dpetl_transform: false
+
+  - name: customers
+    path: data_raw/customers.csv
+    format: csv
+    dpetl_extract:
+      mode: sql
+      table: customers
+    dpetl_transform: false
+
+  - name: spreadsheet
+    path: data_raw/spreadsheet.xlsx
+    format: xlsx
+    dpetl_extract:
+      mode: sharepoint
+      site: https://host/sites/a/
+      item: /General/@x/a b.xlsx
+    dpetl_transform: false
+
+  # Transform: one resource per property ---------------------------------------
+  - name: static_resource
+    type: table
+    path: data_raw/static.csv
+    format: csv
+    schema:
+      fields:
+        - name: col1
+          type: string
+          target: new_col1
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+      path: data/processed
+
+  - name: basic
+    path: data_raw/basic.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: col1
+          type: string
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+
+  - name: renamed
+    path: data_raw/renamed.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: col1
+          type: string
+          target: new_col1
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+
+  - name: replaced
+    path: data_raw/replaced.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: code
+          type: string
+          replace: {'[.-]': ''}
+        - name: status
+          type: string
+          replace: {'^STARTED$': started}
+        - name: tag
+          type: string
+          replace: {'-': '.', '\.': '_'}
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+
+  - name: orders
+    path: data_raw/orders.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: year
+          type: string
+        - name: store_id
+          type: string
+          join:
+            path: data_raw/stores.csv
+            columns: {store_code: store_code, store_name: store_name}
+            by: {year: year}
+            descriptor:
+              path: datapackage.yaml
+              resource: stores
+        - name: amount
+          type: integer
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+
+  - name: stores
+    path: data_raw/stores.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: year
+          type: string
+        - name: store_id
+          type: string
+        - name: store_code
+          type: string
+          title: Store code
+        - name: store_name
+          type: string
+          title: Store name
+          anonymize:
+            method: '[RESTRICTED]'
+            filter: store_id == '3'
+    dpetl_extract: false
+    dpetl_transform: false
+
+  - name: computed
+    path: data_raw/computed.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: category_id
+          type: string
+        - name: item_id
+          type: string
+          compute:
+            sku: category_id + item_id.zfill(2)
+            category_int: int(category_id)
+        - name: amount
+          type: string
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+
+  - name: anonymized
+    path: data_raw/anonymized.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: col1
+          type: string
+          anonymize:
+            method: sha256
+        - name: col2
+          type: string
+          anonymize:
+            method: aes_siv
+        - name: col3
+          type: string
+          anonymize:
+            method: '[###-###]'
+        - name: col4
+          type: string
+          anonymize:
+            method: sha256
+            annotation: 'short:1|long:2'
+        - name: flag
+          type: string
+        - name: col5
+          type: string
+          anonymize:
+            method: sha256
+            filter: 'flag == "x"'
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+
+  - name: cli_resource
+    path: data_raw/cli_resource.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: col1
+          type: string
+          title: Column 1
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+      cli:
+        path: data/cli
+        arguments:
+          - echo ok
+
+  - name: fact
+    path: data_raw/fact.csv
+    scheme: file
+    format: csv
+    schema:
+      fields:
+        - name: Year
+          type: string
+          target: year
+        - name: store
+          type: string
+          anonymize:
+            method: sha256
+        - name: amt_ordered
+          type: integer
+    dpetl_extract: false
+    dpetl_transform:
+      format: csv
+      path: data/processed
+
+dpetl_load:
+  owner: test_owner
+  repo: test_repo

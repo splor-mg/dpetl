@@ -1,0 +1,63 @@
+{
+  "name": "sales",
+  "resources": [
+    {
+      "name": "orders",
+      "type": "table",
+      "path": "data/orders.csv",
+      "scheme": "file",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "year",
+            "type": "integer"
+          },
+          {
+            "name": "store",
+            "type": "string"
+          },
+          {
+            "name": "amt_ordered",
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "notes",
+      "type": "table",
+      "path": "data/notes.csv",
+      "scheme": "file",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "year",
+            "type": "integer"
+          },
+          {
+            "name": "amt_other",
+            "type": "integer"
+          }
+        ]
+      }
+    }
+  ],
+  "dpetl_linktable": {
+    "facts": [
+      "amt_*"
+    ],
+    "resource_list": [
+      "orders"
+    ]
+  },
+  "dpetl_load": {
+    "owner": "someone",
+    "repo": "sales"
+  }
+}
