@@ -1,8 +1,10 @@
 """
 Pytest configuration file with shared fixtures for all tests.
 """
+import sys
 import shutil
 import pytest
+import importlib
 from pathlib import Path
 from frictionless import Package, Resource
 from typer.testing import CliRunner
@@ -51,7 +53,7 @@ def dpetl_package(tmp_path):
     Copies the test datapackage fixture to a temp dir and loads it,
     enabling safe read/write operations without affecting the source.
     """
-    source = Path(__file__).parent / 'datapackage'
+    source = Path(__file__).parent / 'fixtures' / 'datapackage'
     shutil.copytree(source, tmp_path, dirs_exist_ok=True)
     return Package(str(tmp_path / 'datapackage.yaml'))
 
@@ -68,3 +70,33 @@ def scoped_package():
         scoped.custom.update(package.custom)
         return scoped
     return _scoped
+
+
+@pytest.fixture
+def package_dir(dpetl_package, monkeypatch):
+    """
+    Runs the test from the folder of the shared datapackage, as dpetl runs from
+    the folder of the descriptor, and returns that folder.
+    """
+    monkeypatch.chdir(dpetl_package.basepath)
+    return Path(dpetl_package.basepath)
+
+
+@pytest.fixture
+def without_packages(monkeypatch):
+    """
+    Reloads a dpetl module as if the given packages were not installed, to test
+    the optional imports of the extras, and restores the module afterwards.
+    """
+    reloaded = []
+
+    def reload(module, *packages):
+        for package in packages:
+            monkeypatch.setitem(sys.modules, package, None)
+        reloaded.append(module)
+        return importlib.reload(module)
+
+    yield reload
+    monkeypatch.undo()
+    for module in reloaded:
+        importlib.reload(module)
