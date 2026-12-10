@@ -3,9 +3,7 @@ import datetime
 import logging
 import os
 from pathlib import Path
-
 from dotenv import find_dotenv, load_dotenv
-from imap_tools import AND, MailBox
 
 from dpetl.helpers.network import configure_proxy_from_env
 
@@ -17,6 +15,15 @@ def email_connection(resource, **kwargs):
     Connect to an e-mail server, search for the most recent e-mail matching
     the given criteria and save its attachments to the resource path.
     """
+    try:
+        from imap_tools import MailBox
+    except ImportError:
+        logger.error(
+            'E-mail extraction requires the email extra: '
+            'pip install dpetl[email]'
+        )
+        return
+
     # Get resource defained criteria for e-mail search
     dptel_extract = resource.custom.get('dpetl_extract', {})
     dptel_extract.setdefault('criteria', {})
@@ -58,6 +65,8 @@ def extract_email(mailbox, resource, **kwargs):
     Extract the most recent e-mail matching a subject and save its attachments
     to the given resource path.
     """
+    from imap_tools import AND
+
     try:
         package = resource.package
         package_name = package.name

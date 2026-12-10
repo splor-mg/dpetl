@@ -2,11 +2,15 @@ import re
 import json
 import fnmatch
 import logging
-import pandas as pd
 from pathlib import Path
 from datetime import datetime
 from frictionless import Dialect, Package, Resource
 from frictionless.formats import CsvControl
+
+try:
+    import pandas as pd
+except ImportError:
+    pd = None
 
 logger = logging.getLogger('dpetl.linktable')
 
@@ -330,6 +334,13 @@ def linktable_packages(packages, name=None, descriptor=None, **kwargs):
     datapackages/<name>, published later by load. A single -d builds it
     from that package; otherwise from every package with dpetl_linktable.
     """
+    if pd is None:
+        logger.error(
+            'Linktable requires the linktable extra: '
+            'pip install dpetl[linktable]'
+        )
+        raise SystemExit(1)
+
     single = descriptor is not None and len(descriptor) == 1
 
     selected = []
